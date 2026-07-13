@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skyline Weather - Dashboard</title>
+    <!-- Prevent UI Flashing for unauthorized page visits -->
+    <script>
+        if (!sessionStorage.getItem('username')) {
+            window.location.replace('index.html');
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Style Sheet -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Script Logic -->
+    <script src="js/dashboard.js" defer></script>
+</head>
+<body>
+    <!-- Ambient background blurred blobs -->
+    <div class="bg-circles">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="dashboard-wrapper">
+        <!-- Header Section -->
+        <header class="glass-card dashboard-header">
+            <div class="header-brand">
+                <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="logo-icon">
+                    <path d="M12 2v2"></path>
+                    <path d="m4.93 4.93 1.41 1.41"></path>
+                    <path d="M20 12h2"></path>
+                    <path d="m19.07 4.93-1.41 1.41"></path>
+                    <path d="M15.9 10.1A5 5 0 0 0 6 12v1a3 3 0 0 0 0 6h12a4 4 0 0 0 .9-7.9Z"></path>
+                </svg>
+                <h2>Skyline Weather</h2>
+            </div>
+            <div class="header-user">
+                <p class="welcome-msg">Welcome, <span id="username-display">User</span></p>
+                <button type="button" id="logout-btn" class="logout-btn" aria-label="Log out of application">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Search Container -->
+            <section class="glass-card search-container">
+                <h2>Explore Local Forecasts</h2>
+                <form id="search-form" class="search-form" autocomplete="off" novalidate>
+                    <div class="search-input-wrapper">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="city-input" 
+                            placeholder="Search for a city (e.g. London, Tokyo, New York)..." 
+                            required 
+                            aria-label="City search input"
+                        >
+                    </div>
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+            </section>
+
+            <!-- Error Banner -->
+            <div id="dashboard-error" class="error-container hidden" role="alert" style="max-width: 600px; margin: 24px auto 0;">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="error-icon">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span class="error-text"></span>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loader" class="loader-container hidden">
+                <div class="spinner"></div>
+                <p>Retrieving Forecast Data</p>
+            </div>
+
+            <!-- Weather Details Grid -->
+            <section id="weather-results" class="weather-display-grid hidden animate-fade-in" style="margin-top: 24px;">
+                <!-- Main Temperature Card -->
+                <article class="glass-card weather-main-card">
+                    <div class="city-info">
+                        <h3 id="display-city">City Name</h3>
+                        <p class="local-time">Checked at: <span id="display-time">--:--</span></p>
+                    </div>
+                    <div class="weather-illustration">
+                        <div id="display-icon" class="weather-icon-large">☀️</div>
+                    </div>
+                    <div class="temperature-display">
+                        <span id="display-temp" class="temp-num">--</span><span class="temp-unit">°C</span>
+                    </div>
+                    <div id="display-condition" class="weather-condition">Condition</div>
+                </article>
+
+                <!-- Auxiliary Details Card -->
+                <article class="glass-card weather-details-card">
+                    <div class="details-header">
+                        <h3>Detailed Parameters</h3>
+                    </div>
+                    <div class="details-grid">
+                        <!-- Parameter: Wind Speed -->
+                        <div class="parameter-card">
+                            <div class="param-icon-container">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+                                </svg>
+                            </div>
+                            <div class="param-meta">
+                                <span class="param-label">Wind Speed</span>
+                                <span id="display-wind" class="param-value">-- km/h</span>
+                            </div>
+                        </div>
+
+                        <!-- Parameter: Weather Code -->
+                        <div class="parameter-card">
+                            <div class="param-icon-container">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                            </div>
+                            <div class="param-meta">
+                                <span class="param-label">Weather Code</span>
+                                <span id="display-code" class="param-value">WMO --</span>
+                            </div>
+                        </div>
+
+                        <!-- Parameter: Latitude -->
+                        <div class="parameter-card">
+                            <div class="param-icon-container">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                                </svg>
+                            </div>
+                            <div class="param-meta">
+                                <span class="param-label">Latitude</span>
+                                <span id="display-lat" class="param-value">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Parameter: Longitude -->
+                        <div class="parameter-card">
+                            <div class="param-icon-container">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                </svg>
+                            </div>
+                            <div class="param-meta">
+                                <span class="param-label">Longitude</span>
+                                <span id="display-lon" class="param-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
