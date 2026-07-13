@@ -114,15 +114,3 @@ git commit -m "fix: resolve form validation edge cases and connection timeout is
 ```
 
 ---
-
-## 📸 Screenshots
-
-*Below are placeholders for the interface screenshots. Insert images showing the application layout when hosting this repository:*
-
-### 1. Login Panel View
-![Login Panel Placeholder](https://images.unsplash.com/photo-1592210454359-9043f067919b?q=80&w=1200&auto=format&fit=crop)
-*Displays the glassmorphism card, ambient floating glowing circles, credential input fields, and the password show/hide button.*
-
-### 2. Meteorological Dashboard View
-![Dashboard Placeholder](https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?q=80&w=1200&auto=format&fit=crop)
-*Displays the authenticated welcome banner, logout triggers, city input queries, live coordinate mapping, wind speeds, and condition iconography.*
